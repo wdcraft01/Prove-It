@@ -25,7 +25,7 @@ from .sets import (
     not_proper_superset)
 from .sets import (Union, UnionAll, Intersect, IntersectAll, Difference,
                    SetOfAll, CartProd, CartExp, KPowerSet,
-                   PowerSet, Disjoint, Distinct, Card)
+                   PowerSet, AllDisjoint, Disjoint, AllDistinct, Distinct, Card)
 from .sets import (IsFunction, Functions, IsInjection, Injections,
                    IsSurjection, Surjections, IsBijection, Bijections,
                    Image, InvImage)
