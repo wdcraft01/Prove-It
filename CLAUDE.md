@@ -95,6 +95,10 @@ add all three notebook entries: the `_def` axiom, plus the `_unfolding` and `_fo
   `f_1..f_n`, but `Judgment.eliminate(g)` then fails. Instantiate
   `proveit.logic.booleans.quantification.existence.skolem_elim` directly instead; see
   `QEC2/_theory_nbs_/proofs/err_elem_is_fault`.
+- **Isolating one entry of a range.** `ExprRange.partition(idx)` (InnerExpr forms
+  `partitioned()` / `split()`) proves e.g. (g₁, …, gₖ) = (g₁, g₂, …, gₖ). Instantiate a theorem
+  with the pieces, keying each range by its length (`ExprTuple(c_1_to_n.basic_replaced({n: ...}))`),
+  then merge back with `part.derive_reversed().sub_right_side_into(..., auto_simplify=False)`.
 - **`SetOfAll` conditions.** `SetOfAll(...).conditions[0]` is the *domain* condition. Use
   `non_domain_condition()` for the others.
 - **Finding provers.** `display_provers(expr)` lists the `@prover` methods available on an
