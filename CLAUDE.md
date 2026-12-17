@@ -163,7 +163,7 @@ applies a logical operator. The goals are to:
    BUFILO, which gives a constructive way to find them (the "completeness" theorems).
 
 Files:
-- `bufilo.py`: all of the package's Python Expression classes (≈2060 lines).
+- `bufilo.py`: all of the package's Python Expression classes (≈1260 lines).
 - `_theory_nbs_/common.ipynb`, `axioms.ipynb`, `theorems.ipynb`, `proofs/`: the theory.
 - `walk_figure.png/.pdf`: illustration embedded in the walk-completeness proof notebook.
 
@@ -173,63 +173,58 @@ Files:
 |---|---|---|
 | FAULTS | `FaultsLiteral` / `Faults` | primitive set; `FaultsMembership` is a stub (raises `NotImplementedError`) |
 | ERRS | `ErrorsLiteral` / `Errors` | an error = **non-empty** finite set of faults (`errors_membership_def` uses `NaturalPos`, changed 2026‑09‑25) |
-| 𝒟 | `DetectorsLiteral` / `Detectors` | set of all detectors |
+| 𝒟 | `DetectorsLiteral` / `Detectors` | set of all detectors; axiom `ell_not_a_detector` |
 | 𝒮 | `SyndromesLiteral` / `Syndromes` | syndromes = subsets of `Detectors` |
-| H(e) | `CheckFunction(e)` | check-matrix-as-function, error → syndrome; `deduce_in_syndromes()` |
-| A_ℓ(e) | `ActionFunction(l, e)` | logical action ∈ {0,1}; `deduce_in_bit_set()` |
+| H(e) | `CheckFunction(e)` | check-matrix-as-function, error → syndrome (axiom `check_fxn_of_e_is_syndrome`); `deduce_in_syndromes()`; additive over disjoint unions (`check_fxn_disjoint_additivity`) |
+| A_ℓ(e) | `ActionFunction(l, e)` | logical action ∈ {0,1} (axiom `action_fxn_of_e_is_0_or_1`); `deduce_in_bit_set()`; additive mod 2 over disjoint unions |
 | w(e) | `Weight(e)` | Hamming weight ∈ ℕ; `distribution_over_union()`, `deduce_in_number_set()` |
 | ℓ | `_ell` (Literal) | the logical operator/observable that BUFILOs anticommute with |
 | w_BUF | `_max_buf_weight` | max BUFILO weight considered (axioms: ∈ ℕ, ≥ 3) |
 | BUFS | `BufiloSetsLiteral` / `BufiloSets` | b ∈ BUFS ⇔ b ∈ ERRS ∧ H(b)=∅ ∧ A_ℓ(b)=1 |
 | iBUFS | `IrreducibleBufiloSetsLiteral` / `IrreducibleBufiloSets` | BUFILOs with no BUFILO as a proper subset |
-| 𝓕^seq_{ℓ,w_BUF} | `BufiloSequencesLiteral` / `BufiloSequences` | fault *sequences* forming a BUFILO, first fault anticommutes with ℓ |
-| MALS | `MalignantSetsLiteral` / `MalignantSets` | fault sets that make a min-weight decoder fail |
+| MALS | `MalignantSetsLiteral` / `MalignantSets` | fault sets that make a min-weight decoder fail; characterized by the axiom `mal_set_property` (∃ c with w(c) ≤ w(m) and m Δ c ∈ iBUFS) |
 | Obs_ℓ(e) | `ObservableSet(e, l)` | H(e) ∪ ({ℓ} if A_ℓ(e)=1); see `observable_set_def` |
 | ObsSets_ℓ | `ObservableSetsLiteral` / `ObservableSets` | all subsets of 𝒟 ∪ {ℓ}; **vertices of the BUFILO-generating graph** |
 | START, END | `_start`, `_end` | axioms: START = {ℓ}, END = ∅ |
 | ν | `_nu` (Literal); `nu` (Variable) | choice function: ν(s) ∈ s for non-empty s ∈ ObsSets (`nu_is_choice_fxn`); `nu_start_is_ell` |
 | G^BUF_{ℓν} | `BufiloGeneratingGraphLiteral` / `BufiloGeneratingGraph` | `Graph(ObsSets, {(o,o') : ν(o) ∈ o − o'})`; see `buf_gen_graph_def` |
-| 𝓕^edge_G(e) or 𝓕^edge_G(s,s') | `EdgeFaults(e, G)` or `EdgeFaults(s, s', G)` | faults f taking state s to s': SYN(s') = SYN(s) Δ H({f}), ACT(s') = ACT(s) ⊕ A_ℓ({f}) |
-| Realizations_G(E) | `Realizations(E, G)` | fault **sequences** (f₁..fₙ) with fᵢ ∈ EdgeFaults(eᵢ, G) |
-| RealizationSets_G(E) | `RealizationSets(E, G)` | same, but as fault **sets** {f₁..fₙ}; membership methods still commented out |
+| 𝓕^edge_G(e) or 𝓕^edge_G(s,s') | `EdgeFaults(e, G)` or `EdgeFaults(s, s', G)` | faults f with s' = s Δ Obs_ℓ({f}), for s, s' ∈ ObsSets (`edge_faults_membership_def`) |
+| RealizationSets_G(E) | `RealizationSets(E, G)` | fault **sets** {f₁..fₙ} with fᵢ ∈ EdgeFaults(eᵢ, G); `RealizationSetsMembership` is still under construction |
 
-**Legacy, being superseded:** the "augmented syndrome state" machinery (`StatesLiteral`/`States`,
-`State(D, i)`, `ErrorState(l, e)`, `StateSyndrome`/SYN, `StateAction`/ACT,
-`AllStatesGraphLiteral`/`AllStatesGraph`) modeled nodes as pairs (syndrome, action). The
-`ObservableSets` docstring says that it "is intended to replace the States class": the
-action bit is folded in by adding ℓ to the set. `EdgeFaults` and related axioms still use
-`StateSyndrome`/`StateAction`, so both models coexist. New work should use the
-ObservableSets / BufiloGeneratingGraph model.
+The ObservableSets / BufiloGeneratingGraph model is the only one. The older "augmented syndrome
+state" machinery (`States`, `AllStatesGraph`, `Realizations`, `BufiloSequences`) was removed
+in the 12/15/26 session. Some old proof folders for it may remain as `~stashed~` folders.
 
 ### Theorem map (`theorems.ipynb`, by section)
 
-- **Set/logic prelims** (several are meant to move to `logic.sets` or `graphs` eventually):
-  `expr_range_entry_in_set_of_expr_range`, `union_of_sets_eq_set`, `walk_extension`,
-  `distinct_subset` (to be replaced by `distinct_all_subset`), `sym_diff_all_subset_split`,
-  `sym_diff_all_disjoint_union`, `sym_diff_all_in_set_as_sym_diff`,
-  `difference_is_subset_of_symmetric_difference`, `bounded_induction`.
-- **Membership fold/unfold** for BUFS, iBUFS, ERRS, Syndromes, States, ObservableSets,
-  EdgeFaults, Realizations, RealizationSets.
-- **Weight:** `binary_disjoint_weight_additivity`, `weight_of_differences_inequality`
-  (axioms: `weight_in_natural`, `weight_empty_set`, `weight_additivity`, `binary_weight_additivity`).
-- **iBUFS facts:** `ibuf_faults_are_distinct`, `sym_diff_buf_subset_not_empty_02/_03`
-  (a proper subset of an iBUF has a non-empty Δ of observable sets).
-- **ObsSets facts:** `start_is_obs_set`, `empty_set_is_obs_set`, `*_syndrome_in_obs_sets`,
-  `obs_set_of_*_in_obs_sets`, `start_disjoint_from_*_syndrome`.
-- **Malignant sets:** `mal_set_property`, and **Theorem 1**
-  `mal_set_contains_non_minority_subset_of_bufilo`: every malignant set contains a subset
-  m′ of some iBUF b with w(m′) ≥ ½·w(b).
-- **Theorem 2:** `bufilos_from_buf_seqs`, which says that BUFILO sequences generate exactly the BUFILOs of weight ≤ w_BUF.
-- **Walk/path lemmas:** `start_path_end_points`, `start_path_nodes`,
-  `start_walk_nodes_as_sym_diffs`, `start_path_nodes_as_sym_diffs` (the node sᵢ of a walk from START
-  is START Δ Obs(f₁) Δ … Δ Obs(fᵢ)), `buf_path_end_point`, `buf_path_obs`
-  (START Δ (Δ_{f∈b} Obs_ℓ({f})) = ∅ for b ∈ iBUFS).
-- **Graph completeness** (main goal; several formulations):
-  `exists_buf_gen_graph[_alt]` (older version, AllStatesGraph), `buf_gen_graph_complete`
-  (Realizations + PathsOf), `buf_gen_graph_completeness` (RealizationSets + PathsOf), and
-  **`buf_gen_graph_walk_completeness`** (RealizationSets + WalksOf).
-  Each says: for every b ∈ iBUFS with w(b) ≤ w_BUF there is a walk/path in G^BUF from START
-  to END whose realization set contains b.
+- **Set/logic prelims.** These are general facts, not QEC facts, and are meant to move to
+  `logic.sets`, `graphs`, or `numbers`:
+  - `expr_range_entry_in_set_of_expr_range`, `union_of_sets_eq_set`
+  - `walk_extension`, `end_vertex_of_walk_is_vertex`
+  - the `sym_diff_all_*` lemmas, `bounded_induction`
+  - the "Facts About Sets" section: `difference_*`, `intersect_with_sym_diff_eq_difference`,
+    `subset_eq_with_equal_card_is_equal`, `enum_set_card_is_nat_pos`
+- **Membership fold/unfold** for BUFS, iBUFS, ERRS, Syndromes, ObservableSets, EdgeFaults and
+  RealizationSets. Also: `fault_set_is_error`, `err_elem_is_fault`, `error_card_is_natural_pos`.
+- **Weight:** `binary_disjoint_weight_additivity`, `weight_of_differences_inequality`.
+  The weight axioms are `weight_in_natural`, `weight_empty_set`, `weight_additivity` and
+  `binary_weight_additivity`.
+- **ObsSets facts:**
+  - `start_is_obs_set`, `empty_set_is_obs_set`, `*_syndrome_in_obs_sets`,
+    `obs_set_of_*_in_obs_sets`, `start_disjoint_from_*_syndrome`, `obs_sets_closed_under_sym_diff`
+  - additivity: `obs_set_disjoint_additivity`, `obs_set_as_sym_diff_of_fault_obs_sets`,
+    where Obs_ℓ(e) = Δ_{f∈e} Obs_ℓ({f})
+- **Theorem 1:** `mal_set_contains_non_minority_subset_of_bufilo`. Every malignant set m has
+  some b ∈ iBUFS with w(m ∩ b) ≥ ½·w(b).
+- **Walk lemmas:**
+  - `bufilo_fault_obs_sym_diff_is_start`
+  - `remaining_obs_step`
+  - `ibuf_remaining_obs_not_empty`: for b ∈ iBUFS, e ⊆ b and |e| < |b|, Σ(b − e) ≠ ∅
+  - `walk_step_with_realization`
+- **Graph:** `buf_gen_graph_is_digraph`, `buf_gen_graph_adjacency`.
+- **Completeness (Theorem 5):** `buf_gen_graph_walk_completeness`. For every b ∈ iBUFS there is a
+  walk in G^BUF from START to END whose realization set contains b. The path version,
+  `buf_gen_graph_completeness`, is still a stub.
 
 ### Current state of work
 
@@ -237,26 +232,27 @@ ObservableSets / BufiloGeneratingGraph model.
 committed in `168b82ea4b3` on 12/15/26. It covers design decisions, axiom and theorem changes,
 and the unproven lemmas remaining at that time. Treat it as a snapshot, not current status.
 
-The active proof is `proofs/buf_gen_graph_walk_completeness/thm_proof.ipynb`. Its strategy:
-
-- It uses **bounded induction** on k ≤ |b|. P(k) says: there exist a walk w from START of length k and
-  e ⊆ b with |e| = k such that e ∈ RealizationSets(EdgeSeqOf(w)).
-- The base case P(0), using the trivial walk `(START)` and e = ∅, is done.
-- The inductive step is in progress. It Skolemizes w_k = (s₀..s_k) and e_k, then extends the walk using
-  s_{k+1} = s_k Δ Obs_ℓ({f*}) for a suitable f* ∈ b − e. The markdown cells record an open
-  design problem: how to split Δ over b into parts over e and b∖e without an unjustified
-  Skolemization of b. The `sym_diff_all_*` theorems were added for this.
-- Many helpers it relies on (`walk_extension`, the `sym_diff_all_*` set-theory lemmas,
-  `bounded_induction`) are stated in QEC2 but are still unproven conjectures.
+As of 12/17/26:
+- **Theorem 1 and Theorem 5 both reach `%qed`.**
+- **Theorem 5's proof.** It uses bounded induction on k ≤ |b|. P(k) says: there exist e ⊆ b
+  with |e| = k and a walk w from START, realized by e, ending at Σ(b − e), where
+  Σ(S) = Δ_{f∈S} Obs_ℓ({f}). Each step extends the walk by a fault f* ∈ b − e with
+  ν(Σ(b − e)) ∈ Obs_ℓ({f*}).
+- **Theorem 1's remaining QEC2 gap** is only `intersect_with_sym_diff_eq_difference`, a set-theory lemma.
+- **Theorem 5's remaining QEC2 gaps:**
+  - QEC-specific: `bufilo_fault_obs_sym_diff_is_start`, `buf_gen_graph_is_digraph`,
+    `ibuf_remaining_obs_not_empty`, `walk_step_with_realization`;
+  - general lemmas being deferred until they move to library packages: the "Facts About Sets"
+    lemmas, `end_vertex_of_walk_is_vertex`, `bounded_induction`.
+- **Library gaps.** Many library theorems these proofs use are also unproven, e.g. in
+  `logic.sets.subtraction` and `logic.sets.symmetric_difference`.
 
 Other notes:
 - Several membership classes are marked **UNDER CONSTRUCTION** in their docstrings, and
   `FaultsMembership` and `RealizationSetsMembership` are stubs. `Weight.shallow_simplification`
   is deliberately a no-op shell.
-- The `axioms.ipynb` import cell ends with a bare `from proveit.physics.quantum.QEC2 import`.
-  That is a syntax error, so the cell fails until it is completed or removed.
 - Many symbols take ℓ implicitly through `_ell` rather than as a parameter. Docstrings say
   that BUFS, ObsSets, etc. may later be parameterized by the logical operator or QEC system.
-- Common variables for proofs live in `common.ipynb`: `b_prime`, `b_star`, `f_star`, `s_prime`,
-  `ek`, `w_k`, `pk`, `s_0`…`s_k`, `f_one_to_n`, `e_one_to_n`, `f_one_to_card_b`, `v_i_minus_1`, etc.
-  Check this list before defining new ones in a proof notebook.
+- Common variables for proofs live in `common.ipynb`: `b_prime`, `b_star`, `c_star`, `f_star`,
+  `s_prime`, `ek`, `w_k`, `pk`, `s_0`…`s_k`, `f_one_to_n`, `e_one_to_n`, `f_one_to_card_b`,
+  `v_i_minus_1`, etc. Check this list before defining new ones in a proof notebook.
