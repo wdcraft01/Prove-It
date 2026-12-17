@@ -79,6 +79,27 @@ axiom or theorem with a matching name:
 it falls back to the folding theorem. When you add a new set, follow this pattern and
 add all three notebook entries: the `_def` axiom, plus the `_unfolding` and `_folding` theorems.
 
+### Proof-writing gotchas
+
+- **Presumption prompts.** A headless run cannot answer the interactive "(a)llow, (d)isallow, …"
+  prompt. Before running, list the needed presumptions in `allowed_presumptions.txt`. QEC2
+  proofs typically allow `proveit.logic`, `proveit.numbers`, `proveit.core_expr_types`, plus
+  the specific QEC2 theorems they use.
+- **Variable clashes.** Instantiating a theorem that binds an indexed range (e.g. `f_1..f_n`)
+  with an expression containing that same letter fails with "f may not occur in a non-indexed
+  form". Use fresh variables in the proof (e.g. `a`, or `m, g_1..g_m`) and `generalize` at the
+  end. `%qed` accepts the result, because names of bound variables don't matter.
+- **Generalizing over a range.** For a variable range, pass the membership as a condition:
+  `conditions=[ExprRange(i, InSet(IndexedVar(g, i), S), one, m)]`. `domain=` fails for ranges.
+- **Skolemizing a range.** `Exists.choose(g)` (pass the plain variable) can Skolemize a range
+  `f_1..f_n`, but `Judgment.eliminate(g)` then fails. Instantiate
+  `proveit.logic.booleans.quantification.existence.skolem_elim` directly instead; see
+  `QEC2/_theory_nbs_/proofs/err_elem_is_fault`.
+- **`SetOfAll` conditions.** `SetOfAll(...).conditions[0]` is the *domain* condition. Use
+  `non_domain_condition()` for the others.
+- **Finding provers.** `display_provers(expr)` lists the `@prover` methods available on an
+  expression.
+
 ## Building / executing notebooks
 
 `build.py` executes notebooks headlessly and exports HTML. Typical invocations:
@@ -94,6 +115,26 @@ python build.py --theorem_proofs packages/proveit/physics/quantum/QEC2
 Sub-theories in `_sub_theories_.txt` are processed recursively. Order matters:
 common → axioms → theorems → proofs. If you change `common.ipynb` or a `.py` class, re-run
 the dependent notebooks.
+
+To run one notebook headlessly, use the command below. It runs with the notebook's folder as
+the working directory and writes nothing back:
+
+```
+jupyter nbconvert --to notebook --execute --stdout <path>/thm_proof.ipynb > /dev/null
+```
+
+- **Checking a proof.** There is no unit-test suite. A proof is verified when its notebook runs to
+  `%qed` without errors.
+- **No LaTeX installed?** Set `defaults.display_latex = False`.
+- **Proofs read the stored statement.** After editing `theorems.ipynb` or `axioms.ipynb`,
+  re-execute it before re-running proofs, because proofs see the statement stored in `__pv_it`,
+  not the notebook source. To move a statement between theorems and axioms, run first the
+  notebook that *drops* the name. Otherwise Prove-It raises "'<name>' is an overused name".
+- **`__pv_it` is local.** It is gitignored, so proofs recorded on another machine are not
+  present here. `Theory.get_stored_theorem(name).has_proof()` reflects only local runs.
+  `python build.py --download` fetches a prebuilt database.
+- **Stale editor buffers.** If an editor has a definition notebook open, reload it from disk
+  before editing. Saving a stale buffer silently reverts changes made outside the editor.
 
 Notebooks are JSON. Edit them with the NotebookEdit tool, not by hand.
 Git runs the repo's `nbstripout/nbstripout.py` as a clean filter, so outputs are
@@ -191,6 +232,10 @@ ObservableSets / BufiloGeneratingGraph model.
   to END whose realization set contains b.
 
 ### Current state of work
+
+`HERD_formalization_session_summary.md` (repo root) records a collaborator's Claude session,
+committed in `168b82ea4b3` on 12/15/26. It covers design decisions, axiom and theorem changes,
+and the unproven lemmas remaining at that time. Treat it as a snapshot, not current status.
 
 The active proof is `proofs/buf_gen_graph_walk_completeness/thm_proof.ipynb`. Its strategy:
 
