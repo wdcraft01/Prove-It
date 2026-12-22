@@ -81,13 +81,20 @@ class SymmetricDifferenceAll(OperationOverInstances):
         from proveit.logic.sets import EmptySet
 
         # Index set is empty
-        if hasattr(self, 'domain'):
+        if getattr(self, 'domain', None) is not None:
             if Equals(self.domain, EmptySet).readily_provable():
                 from . import sym_diff_all_def_base
-                if isinstance(self.instance_element, Function):
-                    _A_sub = self.instance_element.operator
+                # A must map the instance parameter to the instance
+                # element. Only when the element is literally A(i)
+                # can we use its operator directly; otherwise (e.g.
+                # Obs_{l}({i}), or a Function subclass with extra
+                # operands) wrap the element in a Lambda.
+                _elem = self.instance_element
+                if (type(_elem) is Function and
+                        _elem.operands == ExprTuple(self.instance_param)):
+                    _A_sub = _elem.operator
                 else:
-                    _A_sub = self.instance_element
+                    _A_sub = Lambda(self.instance_param, _elem)
                 _S_sub = self.domain
                 return sym_diff_all_def_base.instantiate(
                         {A:_A_sub, S:_S_sub}).derive_consequent()
