@@ -275,7 +275,10 @@ class Equals(EquivRelation):
             # Already known.  Done.
             return self.prove()
         def raise_different_structures():
-            raise ValueError("%s and %s have different structures "
+            # Raise UnsatisfiedPrerequisites so that callers that try
+            # this strategy opportunistically (e.g., side-effect
+            # derivations via deduce_canonically_equal) can move on.
+            raise UnsatisfiedPrerequisites("%s and %s have different structures "
                              "and cannot be equated via direct "
                              "substitution"%(self.lhs, self.rhs))            
         lhs_inner_gen = InnerExprGenerator(self.lhs)
