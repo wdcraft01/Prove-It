@@ -15,6 +15,18 @@ from proveit.numbers.ordering import Less, LessEq
 from proveit import TransRelUpdater
 
 
+def _is_infinite_interval(domain):
+    '''
+    True if the domain is an Interval with an infinite bound (as for a
+    sum over Natural or Integer, which the Sum constructor converts to
+    an Interval).
+    '''
+    from proveit.numbers import infinity
+    return isinstance(domain, Interval) and (
+        domain.upper_bound == infinity or
+        domain.lower_bound == Neg(infinity))
+
+
 class Sum(OperationOverInstances):
     # operator of the Sum operation.
     _operator_ = Literal(
@@ -100,35 +112,74 @@ class Sum(OperationOverInstances):
 
     @relation_prover
     def deduce_in_number_set(self, number_set, **defaults_config):
+        '''
+        Prove that this sum is in the given number set, given that each
+        summand is. Apart from ZeroSet (a sum of zeros is zero), this
+        requires a single index over a finite domain with no further
+        conditions: either an integer Interval (via
+        summation_*_closure) or a set S with |S| in Natural (via
+        sum_over_set_*_closure_unconditioned). A sum of, e.g., naturals
+        over an infinite domain need not be a natural number.
+        '''
         from . import (summation_zero_closure, summation_nat_closure,
-                       summation_nat_pos_closure, summation_int_closure, 
-                       summation_real_closure, summation_complex_closure)
+                       summation_nat_pos_closure, summation_int_closure,
+                       summation_real_closure, summation_complex_closure,
+                       sum_over_set_nat_closure_unconditioned,
+                       sum_over_set_int_closure_unconditioned,
+                       sum_over_set_real_closure_unconditioned,
+                       sum_over_set_complex_closure_unconditioned)
         _x = self.instance_param
         _f = Lambda(_x, self.instance_expr)
-        _Q = Lambda(_x, self.condition)
 
         if number_set == ZeroSet:
-            thm = summation_zero_closure
-        elif number_set == Natural:
-            thm = summation_nat_closure
-        elif number_set == NaturalPos:
-            thm = summation_nat_pos_closure
-        elif number_set == Integer:
-            thm = summation_int_closure
-        elif number_set == Real:
-            thm = summation_real_closure
-        elif number_set == Complex:
-            thm = summation_complex_closure
-        else:
+            _Q = Lambda(_x, self.condition)
+            impl = summation_zero_closure.instantiate({x: _x, f: _f, Q: _Q})
+            antecedent = impl.antecedent
+            if not antecedent.proven():
+                # Conclude the antecedent via generalization.
+                antecedent.conclude_via_generalization()
+            return impl.derive_consequent()
+
+        if self.instance_params.num_entries() != 1 or (
+                self.domain is None or self.conditions.num_entries() != 1):
             raise NotImplementedError(
-                "'Sum.deduce_in_number_set' not implemented for the %s set"
+                "'Sum.deduce_in_number_set' is only implemented for a "
+                "single index over a domain with no further conditions; "
+                "got %s" % self)
+        domain = self.domain
+        if _is_infinite_interval(domain):
+            raise NotImplementedError(
+                "'Sum.deduce_in_number_set' is not implemented for an "
+                "infinite domain (the sum need not converge): %s" % self)
+        if isinstance(domain, Interval):
+            interval_thms = {Natural: summation_nat_closure,
+                             NaturalPos: summation_nat_pos_closure,
+                             Integer: summation_int_closure,
+                             Real: summation_real_closure,
+                             Complex: summation_complex_closure}
+            if number_set not in interval_thms:
+                raise NotImplementedError(
+                    "'Sum.deduce_in_number_set' not implemented for the "
+                    "%s set" % str(number_set))
+            impl = interval_thms[number_set].instantiate(
+                {x: _x, f: _f, a: domain.lower_bound,
+                 b: domain.upper_bound})
+            antecedent = impl.antecedent
+            if not antecedent.proven():
+                # Conclude the antecedent via generalization.
+                antecedent.conclude_via_generalization()
+            return impl.derive_consequent()
+        set_thms = {Natural: sum_over_set_nat_closure_unconditioned,
+                    Integer: sum_over_set_int_closure_unconditioned,
+                    Real: sum_over_set_real_closure_unconditioned,
+                    Complex: sum_over_set_complex_closure_unconditioned}
+        if number_set not in set_thms:
+            raise NotImplementedError(
+                "'Sum.deduce_in_number_set' not implemented for the %s "
+                "set over a domain that is not an integer Interval"
                 % str(number_set))
-        impl = thm.instantiate({ x: _x, f: _f, Q: _Q})
-        antecedent = impl.antecedent
-        if not antecedent.proven():
-            # Conclude the antecedent via generalization.
-            antecedent.conclude_via_generalization()
-        return impl.derive_consequent()
+        # Requires |domain| in Natural (a finite domain).
+        return set_thms[number_set].instantiate({x: _x, f: _f, S: domain})
 
     def readily_provable_number_set(self):
         '''
@@ -143,9 +194,19 @@ class Sum(OperationOverInstances):
             return None
         if summand_ns == ZeroSet:
             return ZeroSet
-        if summand_ns in (Natural, NaturalPos, Integer, Real, Complex):
-            # We have proven closure for these.
-            # ToDo: implement more closure.
+        if (self.instance_params.num_entries() != 1 or
+                not isinstance(self.domain, Interval) or
+                _is_infinite_interval(self.domain) or
+                self.conditions.num_entries() != 1):
+            # Closure is only readily provable for a single index over an
+            # integer Interval (a sum over an infinite domain need not
+            # converge, and finiteness of other domains is not readily
+            # known).
+            return None
+        if summand_ns == NaturalPos:
+            # The interval might be empty (and the empty sum is 0).
+            return Natural
+        if summand_ns in (Natural, Integer, Real, Complex):
             return summand_ns
         if Integer.readily_includes(summand_ns): return Integer
         if Rational.readily_includes(summand_ns): return Rational
