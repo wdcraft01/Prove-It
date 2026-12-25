@@ -162,11 +162,15 @@ ObservableSets / BufiloGeneratingGraph model.
 
 ### Theorem map (`theorems.ipynb`, by section)
 
-- **Set/logic prelims** (several are meant to move to `logic.sets` or `graphs` eventually):
-  `expr_range_entry_in_set_of_expr_range`, `union_of_sets_eq_set`, `walk_extension`,
-  `distinct_subset` (to be replaced by `distinct_all_subset`), `sym_diff_all_subset_split`,
-  `sym_diff_all_disjoint_union`, `sym_diff_all_in_set_as_sym_diff`,
-  `difference_is_subset_of_symmetric_difference`, `bounded_induction`.
+- **Set/logic prelims and facts about sets** (generic lemmas still stated in QEC2; none is used by a
+  proof except `walk_extension`, which is meant to move to `graphs.walks` on the 331 branch):
+  `expr_range_entry_in_set_of_expr_range`, `walk_extension`, `sym_diff_all_disjoint_union`,
+  `sym_diff_all_in_set_as_sym_diff`, `difference_is_subset_of_symmetric_difference`.
+  The generic lemmas that QEC2 proofs use now live in the library: `union_of_sets_eq_set`
+  (`logic.sets.enumeration`), `sym_diff_all_subset_split` and `diff_of_subset_of_sym_diff`
+  (`logic.sets.symmetric_difference`), `enum_set_card_is_nat_pos` (`logic.sets.cardinality`) and
+  `bounded_induction` (`numbers.number_sets.integers`). New generic lemmas go there first, on the
+  378 (sets), 421 (numbers) or 331 (graphs) branch, and are then applied to BUFILO-HERD.
 - **Membership fold/unfold** for BUFS, iBUFS, ERRS, Syndromes, States, ObservableSets,
   EdgeFaults, Realizations, RealizationSets.
 - **Weight:** `binary_disjoint_weight_additivity`, `weight_of_differences_inequality`
@@ -200,9 +204,10 @@ The active proof is `proofs/buf_gen_graph_walk_completeness/thm_proof.ipynb`. It
 - The inductive step is in progress. It Skolemizes w_k = (s₀..s_k) and e_k, then extends the walk using
   s_{k+1} = s_k Δ Obs_ℓ({f*}) for a suitable f* ∈ b − e. The markdown cells record an open
   design problem: how to split Δ over b into parts over e and b∖e without an unjustified
-  Skolemization of b. The `sym_diff_all_*` theorems were added for this.
-- Many helpers it relies on (`walk_extension`, the `sym_diff_all_*` set-theory lemmas,
-  `bounded_induction`) are stated in QEC2 but are still unproven conjectures.
+  Skolemization of b. `sym_diff_all_subset_split` (now in `logic.sets.symmetric_difference`) was
+  added for this.
+- Many helpers it relies on are still unproven conjectures: `walk_extension` (in QEC2) and the
+  deferred generic lemmas in `logic.sets`, `graphs` and `numbers`.
 
 Other notes:
 - Several membership classes are marked **UNDER CONSTRUCTION** in their docstrings, and
