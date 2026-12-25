@@ -196,25 +196,34 @@ ObservableSets / BufiloGeneratingGraph model.
 
 ### Current state of work
 
-The active proof is `proofs/buf_gen_graph_walk_completeness/thm_proof.ipynb`. Its strategy:
+Both main results now have complete proofs, relative to the axioms and some still-unproven
+lemmas (below):
 
-- It uses **bounded induction** on k ≤ |b|. P(k) says: there exist a walk w from START of length k and
-  e ⊆ b with |e| = k such that e ∈ RealizationSets(EdgeSeqOf(w)).
-- The base case P(0), using the trivial walk `(START)` and e = ∅, is done.
-- The inductive step is in progress. It Skolemizes w_k = (s₀..s_k) and e_k, then extends the walk using
-  s_{k+1} = s_k Δ Obs_ℓ({f*}) for a suitable f* ∈ b − e. The markdown cells record an open
-  design problem: how to split Δ over b into parts over e and b∖e without an unjustified
-  Skolemization of b. `sym_diff_all_subset_split` (now in `logic.sets.symmetric_difference`) was
-  added for this.
-- Many helpers it relies on are still unproven conjectures: `walk_extension` (in QEC2) and the
-  deferred generic lemmas in `logic.sets`, `graphs` and `numbers`.
+- **`buf_gen_graph_walk_completeness`** (`proofs/buf_gen_graph_walk_completeness/thm_proof.ipynb`)
+  uses **bounded induction** on k ≤ |b|. P(k) says: there exist a walk w from START of length k and
+  e ⊆ b with |e| = k such that e ∈ RealizationSets(EdgeSeqOf(w)). The base case uses the trivial
+  walk `(START)` and e = ∅. The inductive step picks a fault f* ∈ b ∖ e whose observable set moves
+  the walk on (`ibuf_remaining_obs_not_empty`) and extends both the walk and its realization set
+  (`walk_step_with_realization`, built on `walk_extension` and `realization_sets_extension`).
+- **Theorem 1**, `mal_set_contains_non_minority_subset_of_bufilo`, is proven too.
+- The modeling facts that A_ℓ(e) ∈ {0, 1} and H(e) ∈ 𝒮 for every error
+  (`action_fxn_of_e_is_0_or_1`, `check_fxn_of_e_is_syndrome`) are proven by induction on |e| from
+  single-fault axioms (`action_fxn_of_fault_is_0_or_1`, `check_fxn_of_fault_is_syndrome`) plus
+  additivity/linearity. `obs_set_as_sym_diff_of_fault_obs_sets` uses the same pattern.
+- **Still unproven:** `walk_extension` (in QEC2), and the deferred generic lemmas that the
+  proofs rely on in `logic.sets` (378 branch), `graphs` (331) and `numbers` (421). They are stated
+  but not yet proven.
 
 Other notes:
-- Several membership classes are marked **UNDER CONSTRUCTION** in their docstrings, and
-  `FaultsMembership` and `RealizationSetsMembership` are stubs. `Weight.shallow_simplification`
-  is deliberately a no-op shell.
-- The `axioms.ipynb` import cell ends with a bare `from proveit.physics.quantum.QEC2 import`.
-  That is a syntax error, so the cell fails until it is completed or removed.
+- Several membership classes are marked **UNDER CONSTRUCTION** in their docstrings.
+  `FaultsMembership` is a stub that raises `NotImplementedError`, and `RealizationSetsMembership`
+  has only `__init__`. Use the `realization_sets_membership_(un)folding` theorems directly.
+  `Weight.shallow_simplification` is deliberately a no-op shell.
+- `SyndromesMembership` has no `deduce_in_bool`, so a proof by contradiction can't conclude
+  "x ∈ 𝒮". Work with the equivalent x ⊆ 𝒟 and fold at the end (see `check_fxn_of_e_is_syndrome`).
+- Facts about ranges are easier to instantiate as `And(ExprRange(...))` than as
+  `Forall(i, ..., domain=Interval(1, n))` inside a range-parameter expression
+  (see `realization_sets_def`).
 - Many symbols take ℓ implicitly through `_ell` rather than as a parameter. Docstrings say
   that BUFS, ObsSets, etc. may later be parameterized by the logical operator or QEC system.
 - Common variables for proofs live in `common.ipynb`: `b_prime`, `b_star`, `f_star`, `s_prime`,
