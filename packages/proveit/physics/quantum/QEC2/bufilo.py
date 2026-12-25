@@ -701,6 +701,17 @@ class SyndromesMembership(SetMembership):
         return syndromes_membership_folding.instantiate(
                 {s:element})
 
+    @relation_prover
+    def deduce_in_bool(self, **defaults_config):
+        '''
+        Deduce and return that self = [s in Syndromes] is in Bool:
+
+            |- [s in Syndromes] in Bool
+        '''
+        from . import syndromes_membership_is_bool
+        return syndromes_membership_is_bool.instantiate(
+                {s:self.element})
+
 
 class DetectorsLiteral(Literal):
     '''
