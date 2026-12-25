@@ -175,8 +175,9 @@ the vertices of the graph are now observable sets, with the action bit folded in
   `binary_weight_additivity`).
 - **Theorem 1** `mal_set_contains_non_minority_subset_of_bufilo` (from the axiom
   `mal_set_property`): every malignant set contains a subset m′ of some iBUF b with w(m′) ≥ ½·w(b).
-- **Syndromes / ObsSets facts:** `emptyset_is_syndrome`, `start_is_obs_set`, `empty_set_is_obs_set`,
-  `*_syndrome_in_obs_sets`, `obs_set_of_*_in_obs_sets`, `start_disjoint_from_*_syndrome`,
+- **Syndromes / ObsSets facts:** `syndromes_membership_is_bool`, `emptyset_is_syndrome`,
+  `start_is_obs_set`, `empty_set_is_obs_set`, `*_syndrome_in_obs_sets`, `obs_set_of_*_in_obs_sets`,
+  `start_disjoint_from_*_syndrome`,
   `obs_sets_closed_under_sym_diff`, `check_fxn_of_e_is_syndrome`, `action_fxn_of_e_is_0_or_1`,
   `obs_set_disjoint_additivity`, `obs_set_as_sym_diff_of_fault_obs_sets`.
 - **RealizationSets / walks:** `realization_sets_extension`, `walk_step_with_realization`,
@@ -213,8 +214,11 @@ Other notes:
   `FaultsMembership` is a stub that raises `NotImplementedError`, and `RealizationSetsMembership`
   has only `__init__`. Use the `realization_sets_membership_(un)folding` theorems directly.
   `Weight.shallow_simplification` is deliberately a no-op shell.
-- `SyndromesMembership` has no `deduce_in_bool`, so a proof by contradiction can't conclude
-  "x ∈ 𝒮". Work with the equivalent x ⊆ 𝒟 and fold at the end (see `check_fxn_of_e_is_syndrome`).
+- A proof by contradiction (e.g. a vacuous induction base case) needs its goal to be provably
+  Boolean, i.e. the membership class needs `deduce_in_bool`. `SyndromesMembership` has one (backed
+  by `syndromes_membership_is_bool`); the other QEC2 membership classes don't yet. Add one the same
+  way when a proof needs it, or work with an equivalent Boolean form and fold at the end, as
+  `check_fxn_of_e_is_syndrome` does with x ⊆ 𝒟 (written before the Syndromes method existed).
 - Facts about ranges are easier to instantiate as `And(ExprRange(...))` than as
   `Forall(i, ..., domain=Interval(1, n))` inside a range-parameter expression
   (see `realization_sets_def`).
