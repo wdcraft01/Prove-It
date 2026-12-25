@@ -163,13 +163,12 @@ ObservableSets / BufiloGeneratingGraph model.
 ### Theorem map (`theorems.ipynb`, by section)
 
 - **Set/logic prelims and facts about sets** (generic lemmas still stated in QEC2; none is used by a
-  proof except `walk_extension`, which is meant to move to `graphs.walks` on the 331 branch):
-  `expr_range_entry_in_set_of_expr_range`, `walk_extension`, `sym_diff_all_disjoint_union`,
+  proof): `expr_range_entry_in_set_of_expr_range`, `sym_diff_all_disjoint_union`,
   `sym_diff_all_in_set_as_sym_diff`, `difference_is_subset_of_symmetric_difference`.
   The generic lemmas that QEC2 proofs use now live in the library: `union_of_sets_eq_set`
   (`logic.sets.enumeration`), `sym_diff_all_subset_split` and `diff_of_subset_of_sym_diff`
-  (`logic.sets.symmetric_difference`), `enum_set_card_is_nat_pos` (`logic.sets.cardinality`) and
-  `bounded_induction` (`numbers.number_sets.integers`). New generic lemmas go there first, on the
+  (`logic.sets.symmetric_difference`), `enum_set_card_is_nat_pos` (`logic.sets.cardinality`),
+  `bounded_induction` (`numbers.number_sets.integers`) and `walk_extension` (`graphs.walks`). New generic lemmas go there first, on the
   378 (sets), 421 (numbers) or 331 (graphs) branch, and are then applied to BUFILO-HERD.
 - **Membership fold/unfold** for BUFS, iBUFS, ERRS, Syndromes, States, ObservableSets,
   EdgeFaults, Realizations, RealizationSets.
@@ -204,15 +203,16 @@ lemmas (below):
   e ⊆ b with |e| = k such that e ∈ RealizationSets(EdgeSeqOf(w)). The base case uses the trivial
   walk `(START)` and e = ∅. The inductive step picks a fault f* ∈ b ∖ e whose observable set moves
   the walk on (`ibuf_remaining_obs_not_empty`) and extends both the walk and its realization set
-  (`walk_step_with_realization`, built on `walk_extension` and `realization_sets_extension`).
+  (`walk_step_with_realization`, built on `walk_extension` from `graphs.walks` and
+  `realization_sets_extension`).
 - **Theorem 1**, `mal_set_contains_non_minority_subset_of_bufilo`, is proven too.
 - The modeling facts that A_ℓ(e) ∈ {0, 1} and H(e) ∈ 𝒮 for every error
   (`action_fxn_of_e_is_0_or_1`, `check_fxn_of_e_is_syndrome`) are proven by induction on |e| from
   single-fault axioms (`action_fxn_of_fault_is_0_or_1`, `check_fxn_of_fault_is_syndrome`) plus
   additivity/linearity. `obs_set_as_sym_diff_of_fault_obs_sets` uses the same pattern.
-- **Still unproven:** `walk_extension` (in QEC2), and the deferred generic lemmas that the
-  proofs rely on in `logic.sets` (378 branch), `graphs` (331) and `numbers` (421). They are stated
-  but not yet proven.
+- **Still unproven:** no QEC2-specific theorem in the completeness or Theorem 1 proofs. What
+  remains are the deferred generic lemmas those proofs rely on, in `logic.sets` (378 branch),
+  `graphs` (331, e.g. `walk_extension`) and `numbers` (421). They are stated but not yet proven.
 
 Other notes:
 - Several membership classes are marked **UNDER CONSTRUCTION** in their docstrings.
