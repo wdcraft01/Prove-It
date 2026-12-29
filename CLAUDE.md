@@ -217,8 +217,7 @@ Other notes:
 - A proof by contradiction (e.g. a vacuous induction base case) needs its goal to be provably
   Boolean, i.e. the membership class needs `deduce_in_bool`. `SyndromesMembership` has one (backed
   by `syndromes_membership_is_bool`); the other QEC2 membership classes don't yet. Add one the same
-  way when a proof needs it, or work with an equivalent Boolean form and fold at the end, as
-  `check_fxn_of_e_is_syndrome` does with x ⊆ 𝒟 (written before the Syndromes method existed).
+  way when a proof needs it, or work with an equivalent Boolean form and fold at the end.
 - Facts about ranges are easier to instantiate as `And(ExprRange(...))` than as
   `Forall(i, ..., domain=Interval(1, n))` inside a range-parameter expression
   (see `realization_sets_def`).
