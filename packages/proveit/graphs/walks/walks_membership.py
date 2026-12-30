@@ -4,7 +4,7 @@ from proveit import (a, b, i, k, l, u, v, C, G, P, S, T, W,
 from proveit.logic import (And, Equals, Forall, InSet, SetMembership,
             SetNonmembership)
 from proveit.logic.sets import (
-        Distinct, Functions, Injections, Restriction, SetOfAll)
+        AllDistinct, Functions, Injections, Restriction, SetOfAll)
 from proveit.numbers import zero, one, Add, Interval, subtract
 from proveit.graphs import (AdjacentVertices, BeginningVertex,
             Circuits, ClosedWalks, Edges, EdgeSequence, EndingVertex,
@@ -948,7 +948,7 @@ class PathsOfMembership(SetMembership):
         
             [P in PathsOf(G)]
             = P in {W}_{W in WalksOf(G)} such that:
-              (1) Distinct(W) (i.e. elements or vertices of walk W
+              (1) AllDistinct(W) (i.e. elements or vertices of walk W
                   are distinct)
 
         From self = [P in PathsOf(G, begin=a, end=b)], deduce and return
@@ -956,7 +956,7 @@ class PathsOfMembership(SetMembership):
 
             [P in PathsOf(G, begin=a, end=b)]
             = P in {W}_{W in WalksOf(G, begin=a, end=b)} such that:
-               (1) Distinct(W) (i.e. elements or vertices of walk W
+               (1) AllDistinct(W) (i.e. elements or vertices of walk W
                    are distinct)
 
         Similarly adjusted for cases where just 'begin' or just 'end'
@@ -998,14 +998,14 @@ class PathsOfMembership(SetMembership):
         From self = [P in PathsOf(G)], return the expression (NOT a
         judgment):
             P in {W}_{W in WalksOf(G)} such that:
-            (1) Distinct(W) (i.e. elements or vertices of walk W
+            (1) AllDistinct(W) (i.e. elements or vertices of walk W
                 are distinct)
 
         and from self = [P in PathsOf(G, begin=a, end=b)], return the
         expression (NOT a judgment):
 
             P in {W}_{W in WalksOf(G, begin=a, end=b)} such that:
-               (1) Distinct(W) (i.e. elements or vertices of walk W
+               (1) AllDistinct(W) (i.e. elements or vertices of walk W
                    are distinct)
 
         Similarly adjusted for cases where just 'begin' or just 'end'
@@ -1024,26 +1024,26 @@ class PathsOfMembership(SetMembership):
             _b = self.domain.end
             return InSet(element,
                    SetOfAll(W, W,
-                            conditions = [Distinct(W)],
+                            conditions = [AllDistinct(W)],
                             domain = WalksOf(_G, begin=_a, end=_b)))
 
         if _has_begin:
             _a = self.domain.begin
             return InSet(element,
                    SetOfAll(W, W,
-                            conditions = [Distinct(W)],
+                            conditions = [AllDistinct(W)],
                             domain = WalksOf(_G, begin=_a)))
 
         if _has_end:
             _b = self.domain.end
             return InSet(element,
                    SetOfAll(W, W,
-                            conditions = [Distinct(W)],
+                            conditions = [AllDistinct(W)],
                             domain = WalksOf(_G, end=_b)))
 
         return InSet(element,
                SetOfAll(W, W,
-                        conditions = [Distinct(W)],
+                        conditions = [AllDistinct(W)],
                         domain = WalksOf(_G)))
 
         # OLD #
@@ -1053,11 +1053,11 @@ class PathsOfMembership(SetMembership):
         #     _b = self.domain.ends[1]
         #     return InSet(element,
         #                  SetOfAll(W, W,
-        #                           conditions = [Distinct(W)],
+        #                           conditions = [AllDistinct(W)],
         #                           domain = WalksOf(_G, ends=(_a, _b))))
         # return InSet(element,
         #        SetOfAll(W, W,
-        #        conditions = [Distinct(W)],
+        #        conditions = [AllDistinct(W)],
         #        domain = WalksOf(_G)))
 
     @prover
@@ -1067,14 +1067,14 @@ class PathsOfMembership(SetMembership):
         derive and return the claim that:
 
             P in {W}_{W in WalksOf(G)} such that:
-            (1) Distinct(W) (i.e. elements or vertices of walk W
+            (1) AllDistinct(W) (i.e. elements or vertices of walk W
                 are distinct)
         
         From self = [P in PathsOf(G, ends=(a,b))], and knowing or
         assuming self, deduce and return the claim that:
 
             P in {W}_{W in WalksOf(G, ends=(a,b))} such that:
-            (1) Distinct(W) (i.e. elements or vertices of walk W
+            (1) AllDistinct(W) (i.e. elements or vertices of walk W
                 are distinct)
         '''
 
@@ -1127,7 +1127,7 @@ class PathsOfMembership(SetMembership):
         that:
 
             P in {W}_{W in WalksOf(G)} such that:
-            (1) Distinct(W) (i.e. elements or vertices of walk W
+            (1) AllDistinct(W) (i.e. elements or vertices of walk W
                 are distinct)
 
         derive and return self.
@@ -1136,7 +1136,7 @@ class PathsOfMembership(SetMembership):
         assuming that:
 
             P in {W}_{W in WalksOf(G, ends=(a, b))} such that:
-            (1) Distinct(W) (i.e. elements or vertices of walk W
+            (1) AllDistinct(W) (i.e. elements or vertices of walk W
                 are distinct)
 
         derive and return self.
