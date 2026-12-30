@@ -41,22 +41,48 @@ class AllDistinct(Function):
         '''
         Initialize AllDistinct(S), the claim that all elements of S
         are distinct.
-        '''
 
-        super().__init__(AllDistinct._operator_, S, styles=styles)
-        self.set = S
+        S itself (an explicit ExprTuple, or an expression such as a
+        variable standing for one) is taken as the 'operands', as in
+        the Len class. Passing S positionally instead would let
+        Prove-It unpack an ExprTuple into separate operands, so that
+        AllDistinct(W) and AllDistinct((W)) would be the same
+        expression, and substituting a tuple for W would fail.
+        '''
+        from proveit import ExprRange, ExprTuple
+        if isinstance(S, ExprRange):
+            # An ExprRange cannot represent an ExprTuple,
+            # so we must want this wrapped in an ExprTuple.
+            S = ExprTuple(S)
+        super().__init__(AllDistinct._operator_, operands=S, styles=styles)
+        self.set = self.operands  # the sequence S (name kept for compatibility)
+
+    @classmethod
+    def extract_init_arg_value(cls, arg_name, operator, operands):
+        if arg_name == 'S':
+            return operands
+
+    def string(self, **kwargs):
+        # Always use function-style formatting, including when the
+        # operands are not an ExprTuple (e.g. AllDistinct(W)).
+        return self._function_formatted('string', **kwargs)
+
+    def latex(self, **kwargs):
+        return self._function_formatted('latex', **kwargs)
 
     def _function_formatted(self, format_type, **kwargs):
         from proveit._core_.expression.composite.expr_tuple import ExprTuple
         formatted_operator = self.operator.formatted(format_type, fence=True)
         lparen = r'\left(' if format_type=='latex' else '('
         rparen = r'\right)' if format_type=='latex' else ')'
-        if (hasattr(self, 'operand') and 
-                not isinstance(self.operand, ExprTuple)):
-            formatted_operand = self.operand.formatted(
-                    format_type, fence=True) # prev False
-        else:
+        if isinstance(self.operands, ExprTuple):
+            # An explicit sequence, shown with its own parentheses,
+            # e.g. AllDistinct((a, b, c)) or AllDistinct((x)).
             formatted_operand = self.operands.formatted(
-                    format_type, fence=True, sub_fence=False) # prev both False
+                    format_type, fence=True, sub_fence=False)
+        else:
+            # An expression standing for a sequence, e.g. AllDistinct(W).
+            formatted_operand = self.operands.formatted(
+                    format_type, fence=False)
 
         return (formatted_operator + lparen + formatted_operand + rparen)
